@@ -5,6 +5,9 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+//#define MAX_PACKET_SIZE 1048576
+#define MAX_PACKET_SIZE 32768
+
 int send_all(const int fd,const char* buf,ssize_t buf_size){
     ssize_t sent=0;
     while (sent<buf_size){
@@ -34,11 +37,11 @@ ssize_t recv_all(int fd,char* buf,ssize_t buf_size){
         close(fd);
         return -1;
     } else if (bytes == 0) {
-        perror("Peer exited.Disconnected cleanly");
+        perror("Peer disconnected cleanly");
         close(fd);
         return 0;
     }
-    if(buf_size<bytes){
+    if(buf_size<bytes||bytes>MAX_PACKET_SIZE){
         perror("Recv error:buffer size smaller than bytes would be received.");
         return -1;
     }
@@ -49,7 +52,7 @@ ssize_t recv_all(int fd,char* buf,ssize_t buf_size){
         close(fd);
         return -1;
     } else if (ret == 0) {
-        perror("Peer disconnected before receiving");
+        perror("Peer exited while transfering");
         close(fd);
         return 0;
     }
